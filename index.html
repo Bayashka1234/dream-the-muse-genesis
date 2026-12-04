@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DREAM THE MUSE: UNIFIED GENESIS Ω</title>
+<meta name="description" content="An interactive audiovisual portal by Darya Bayandina. Nine living pillars of motion, fracture, signal, drift, horizon, flight and cosmic memory.">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#050505;
+  --obsidian:#0a0a0a;
+  --gold:#d4af37;
+  --emerald:#0f8;
+  --line:rgba(212,175,55,.3);
+  --text:#e8e8e8;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:'Montserrat',sans-serif;overflow-x:hidden}
+.container{max-width:1000px;margin:0 auto;padding:60px 20px}
+h1{font-weight:900;letter-spacing:12px;text-transform:uppercase;color:#fff;font-size:2.2em;margin-bottom:10px;text-align:center}
+h2{font-size:1.1em;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin:0 0 15px}
+.status{font-size:.65rem;letter-spacing:5px;color:var(--gold);margin-bottom:50px;text-transform:uppercase;text-align:center;opacity:.8}
+.pillar{margin-bottom:90px;border-top:1px solid var(--line);padding-top:40px}
+.label{font-size:.6em;color:var(--gold);letter-spacing:3px;text-transform:uppercase;margin-bottom:10px;display:block}
+.lore{font-size:.85em;color:#888;font-style:italic;margin-bottom:25px;line-height:1.6}
+.interactive{width:100%;height:320px;background:#000;border:1px solid var(--line);display:block;cursor:crosshair}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{background:var(--obsidian);border:1px solid #1a1a1a;transition:.4s}
+.card:hover{border-color:var(--gold)}
+.expansion-video{width:100%;height:auto;display:block;border:1px solid var(--line);background:#000}
+.audio-temple{text-align:center;padding:60px 0;background:rgba(212,175,55,.03);border:1px solid var(--line);margin-bottom:90px}
+#visualizer{width:100%;height:170px;margin:30px 0;background:rgba(0,0,0,.5)}
+.btn{padding:15px 40px;background:none;border:1px solid var(--gold);color:var(--gold);text-transform:uppercase;letter-spacing:5px;cursor:pointer;transition:.4s;font-size:.8em;font-weight:700}
+.btn:hover,.btn:focus-visible{background:var(--gold);color:var(--bg);box-shadow:0 0 30px var(--gold)}
+.footer{margin-top:100px;padding:60px 0;border-top:1px solid var(--line);text-align:center;font-size:.6em;color:#555;letter-spacing:5px;text-transform:uppercase}
+body.ascension{background:#000}
+body.ascension h1,body.ascension h2{color:var(--gold)}
+body.ascension .pillar{border-color:var(--gold)}
+#omega-overlay{
+  position:fixed;
+  inset:0;
+  background:#000;
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  z-index:999;
+}
+#omega-overlay.active{display:flex}
+#omega-canvas{position:absolute;inset:0;width:100%;height:100%}
+#omega-text{position:relative;text-align:center;color:#fff;z-index:2}
+#omega-text h2{font-size:2em;letter-spacing:10px;color:var(--gold);margin-bottom:20px}
+#omega-text p{font-size:.7em;letter-spacing:6px;color:#888;margin-bottom:40px}
+@media(max-width:768px){
+  .grid{grid-template-columns:1fr}
+  h1{font-size:1.6em;letter-spacing:6px}
+  .interactive{height:250px}
+}
+@media(prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="status">Participatory Environment · Global Edition v11.1</div>
+  <h1>Dream The Muse</h1>
+  <p style="text-align:center;letter-spacing:2px;color:#555;margin-bottom:40px;">Unified Genesis Ω</p>
+
+  <button class="btn" id="enable-sound">Enable Sound</button>
+
+  <section class="pillar">
+    <span class="label">Pillar 01</span>
+    <h2>Motion Memory</h2>
+    <p class="lore">Move to shape the field.</p>
+    <canvas class="interactive" data-mode="memory" aria-label="Interactive motion memory field"></canvas>
+  </section>
+
+  <section class="pillar">
+    <span class="label">Pillar 02</span>
+    <h2>Sacred Fracture</h2>
+    <p class="lore">Tap or click to fracture the light.</p>
+    <canvas class="interactive" data-mode="fracture" aria-label="Interactive sacred fracture field"></canvas>
+  </section>
+
+  <section class="pillar">
+    <span class="label">Pillar 03</span>
+    <h2>The Singularity Core</h2>
+    <p class="lore">Move to tilt the core.</p>
+    <canvas class="interactive" data-mode="core" aria-label="Interactive singularity core"></canvas>
+  </section>
+
+  <section class="pillar">
+    <span class="label">Pillar 04</span>
+    <h2>Vector Array</h2>
+    <p class="lore">Move to aim the vectors.</p>
+    <canvas class="interactive" data-mode="vector" aria-label="Interactive vector array"></canvas>
+  </section>
+
+  <section class="pillar">
+    <span class="label">Pillar 05</span>
+    <h2>Singularity Drift</h2>
+    <p class="lore">Move to pull the drift.</p>
+    <canvas class="interactive" data-mode="drift" aria-label="Interactive singularity drift"></canvas>
+  </section>
+
+  <section class="pillar">
+    <span class="label">Pillar 06</span>
+    <h2>Event Horizon</h2>
+    <p class="lore">Move to bend the horizon.</p>
+    <canvas class="interactive" data-mode="horizon" aria-label="Interactive event horizon"></canvas>
+  </section>
+
+  <section class="pillar">
+    <span class="label">Pillar 07</span>
+    <h2>Flight Protocol</h2>
+    <p class="lore">Touch or move to steer.</p>
+    <canvas class="interactive" data-mode="flight" aria-label="Interactive flight protocol"></canvas>
+  </section>
+
+  <section class="pillar">
+    <span class="label">Pillar 08</span>
+    <h2>Cosmic Odyssey</h2>
+    <p class="lore">Tap to send a pulse.</p>
+    <canvas class="interactive" data-mode="odyssey" aria-label="Interactive cosmic odyssey"></canvas>
+  </section>
+
+  <section class="pillar" id="expansion">
+    <span class="label">Visual Expansion</span>
+    <h2>Visual Flow</h2>
+    <p class="lore">A sequence of moving artefacts from the Dream The Muse universe: fragments of light, memory and transformation.</p>
+    <div class="grid">
+      <div class="card">
+        <video class="expansion-video" autoplay muted loop playsinline preload="metadata" src="user_uploads/11.mov" aria-label="Visual artefact 11"></video>
+      </div>
+      <div class="card">
+        <video class="expansion-video" autoplay muted loop playsinline preload="metadata" src="user_uploads/14.mov" aria-label="Visual artefact 14"></video>
+      </div>
+      <div class="card">
+        <video class="expansion-video" autoplay muted loop playsinline preload="metadata" src="user_uploads/18.mov" aria-label="Visual artefact 18"></video>
+      </div>
+    </div>
+  </section>
+
+  <section class="audio-temple" id="audio-temple">
+    <span class="label">Audio Temple</span>
+    <h2>Resonance Chamber</h2>
+    <canvas id="visualizer" aria-label="Live audio visualizer"></canvas>
+    <button class="btn" id="play">Initiate Signal</button>
+    <p class="lore" style="margin-top:20px;">Activate the master signal. Best experienced with sound on.</p>
+  </section>
+
+  <section class="pillar" id="pillar-9">
+    <span class="label">Pillar 09</span>
+    <h2>Imperium Hub</h2>
+    <p class="lore">Enter Ω Ascension.</p>
+    <button class="btn" id="ascend">Enter Ω Ascension</button>
+  </section>
+
+  <div class="footer">
+    Darya Bayandina · 387 — 1052 — Ω — ∞
+  </div>
+
+</div>
+
+<div id="omega-overlay" aria-hidden="true">
+  <canvas id="omega-canvas"></canvas>
+  <div id="omega-text">
+    <h2>Ω ASCENSION</h2>
+    <p>387 — 1052 — Ω — ∞</p>
+    <button class="btn" id="return">Return to Genesis</button>
+  </div>
+</div>
+
+<audio id="audio" crossorigin="anonymous" src="user_uploads/3.mp3" loop></audio>
+
+<script>
+/* =========================
+   UNIFIED GENESIS Ω
+   MOBILE OPTIMIZED CORE v11.1
+========================= */
+
+const visualizer = document.getElementById('visualizer');
+const vctx = visualizer.getContext('2d');
+const audio = document.getElementById('audio');
+const playBtn = document.getElementById('play');
+const enableSoundBtn = document.getElementById('enable-sound');
+const ascendBtn = document.getElementById('ascend');
+const returnBtn = document.getElementById('return');
+const canvases = document.querySelectorAll('.interactive');
+const overlay = document.getElementById('omega-overlay');
+const omegaCanvas = document.getElementById('omega-canvas');
+const octx = omegaCanvas.getContext('2d');
+
+const MOBILE = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+const PARTICLE_LIMIT = MOBILE ? 50 : 300;
+const INTERACTION_PARTICLES = MOBILE ? 6 : 20;
+const TARGET_FPS = MOBILE ? 30 : 60;
+
+let audioCtx, analyser, source, dataArray, bufferLength, rafId;
+let clickCtx;
+
+let omegaLastFrame = 0;
+let visualizerLastFrame = 0;
+
+function omegaLimiter(timestamp){
+  if(timestamp - omegaLastFrame < 1000 / TARGET_FPS){
+    return false;
+  }
+  omegaLastFrame = timestamp;
+  return true;
+}
+
+function visualizerLimiter(timestamp){
+  if(timestamp - visualizerLastFrame < 1000 / TARGET_FPS){
+    return false;
+  }
+  visualizerLastFrame = timestamp;
+  return true;
+}
+
+function resizeCanvas(canvas, ctx){
+  const DPR = MOBILE
+    ? Math.min(window.devicePixelRatio, 1.5)
+    : Math.min(window.devicePixelRatio, 2);
+
+  canvas.width = canvas.offsetWidth * DPR;
+  canvas.height = canvas.offsetHeight * DPR;
+
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.scale(DPR, DPR);
+
+  canvas.__dpr = DPR;
+}
+
+function resizeAll(){
+  resizeCanvas(visualizer, vctx);
+
+  canvases.forEach(canvas=>{
+    resizeCanvas(canvas, canvas.getContext('2d'));
+  });
+
+  const omegaDPR = MOBILE
+    ? 1
+    : Math.min(window.devicePixelRatio, 2);
+
+  omegaCanvas.width = window.innerWidth * omegaDPR;
+  omegaCanvas.height = window.innerHeight * omegaDPR;
+
+  omegaCanvas.style.width = window.innerWidth + 'px';
+  omegaCanvas.style.height = window.innerHeight + 'px';
+
+  octx.setTransform(1, 0, 0, 1, 0, 0);
+  octx.scale(omegaDPR, omegaDPR);
+}
+
+resizeAll();
+window.addEventListener('resize', resizeAll);
+
+function initAudio(){
+  if(audioCtx) return;
+
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  analyser = audioCtx.createAnalyser();
+  source = audioCtx.createMediaElementSource(audio);
+
+  source.connect(analyser);
+  analyser.connect(audioCtx.destination);
+
+  analyser.fftSize = MOBILE ? 128 : 256;
+  bufferLength = analyser.frequencyBinCount;
+  dataArray = new Uint8Array(bufferLength);
+}
+
+function initClickAudio(){
+  if(clickCtx) return;
+  clickCtx = new (window.AudioContext || window.webkitAudioContext)();
+}
+
+function playClick(type){
+  initClickAudio();
+
+  if(clickCtx.state === 'suspended'){
+    clickCtx.resume();
+  }
+
+  const now = clickCtx.currentTime;
+  const osc = clickCtx.createOscillator();
+  const gain = clickCtx.createGain();
+
+  osc.connect(gain);
+  gain.connect(clickCtx.destination);
+
+  if(type === 'gold'){
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(387, now);
+    osc.frequency.exponentialRampToValueAtTime(1052, now + .25);
+    gain.gain.setValueAtTime(.18, now);
+    gain.gain.exponentialRampToValueAtTime(.001, now + .35);
+  }
+
+  if(type === 'emerald'){
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(528, now);
+    osc.frequency.exponentialRampToValueAtTime(1052, now + .2);
+    gain.gain.setValueAtTime(.15, now);
+    gain.gain.exponentialRampToValueAtTime(.001, now + .3);
+  }
+
+  if(type === 'signal'){
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(220, now);
+    osc.frequency.exponentialRampToValueAtTime(880, now + .12);
+    gain.gain.setValueAtTime(.08, now);
+    gain.gain.exponentialRampToValueAtTime(.001, now + .18);
+  }
+
+  osc.start(now);
+  osc.stop(now + .4);
+}
+
+async function startAmbientAudio(){
+  initAudio();
+  await audioCtx.resume();
+
+  try{
+    audio.muted = false;
+    await audio.play();
+    enableSoundBtn.textContent = 'Sound Active';
+    enableSoundBtn.disabled = true;
+    renderVisualizer();
+  }catch(err){
+    enableSoundBtn.textContent = 'Tap to Enable Sound';
+  }
+}
+
+enableSoundBtn.addEventListener('click', startAmbientAudio);
+
+document.addEventListener('pointerdown', ()=>{
+  if(audio.paused){
+    startAmbientAudio();
+  }
+}, { once:true });
+
+playBtn.addEventListener('click', async ()=>{
+  initAudio();
+  await audioCtx.resume();
+
+  if(audio.paused){
+    await audio.play();
+    playBtn.textContent = 'Signal Active';
+    renderVisualizer();
+  } else {
+    audio.pause();
+    playBtn.textContent = 'Initiate Signal';
+    cancelAnimationFrame(rafId);
+  }
+});
+
+ascendBtn.addEventListener('click', ()=>{
+  document.body.classList.add('ascension');
+  overlay.classList.add('active');
+  overlay.setAttribute('aria-hidden','false');
+  startOmega();
+});
+
+returnBtn.addEventListener('click', ()=>{
+  overlay.classList.remove('active');
+  overlay.setAttribute('aria-hidden','true');
+  document.body.classList.remove('ascension');
+});
+
+function startOmega(){
+  let t = 0;
+  let particles = [];
+
+  function frame(timestamp){
+    if(!overlay.classList.contains('active')) return;
+
+    if(!omegaLimiter(timestamp)){
+      requestAnimationFrame(frame);
+      return;
+    }
+
+    t += .02;
+
+    let bass = 0;
+    let mid = 0;
+    let high = 0;
+
+    if(analyser){
+      analyser.getByteFrequencyData(dataArray);
+      bass = dataArray[0] / 255;
+      mid = dataArray[20] / 255;
+      high = dataArray[60] / 255;
+    }
+
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+
+    octx.fillStyle = 'rgba(0,0,0,.12)';
+    octx.fillRect(0, 0, width, height);
+
+    const cx = width / 2;
+    const cy = height / 2;
+
+    for(let i=0;i<6;i++){
+      const r = 40 + i*40 + Math.sin(t+i)*20 + bass*40;
+      octx.strokeStyle = `rgba(212,175,55,${.6-i*.08})`;
+      octx.beginPath();
+      octx.arc(cx,cy,r,0,Math.PI*2);
+      octx.stroke();
+    }
+
+    for(let i=0;i<8;i++){
+      const r = 80 + i*30 + Math.cos(t+i)*15 + mid*30;
+      octx.strokeStyle = `rgba(15,255,136,${.4-i*.04})`;
+      octx.beginPath();
+      octx.arc(cx,cy,r,0,Math.PI*2);
+      octx.stroke();
+    }
+
+    for(let i=0;i<12;i++){
+      const angle = (i/12)*Math.PI*2 + t;
+      const len = 120 + Math.sin(t+i)*60 + mid*80;
+
+      octx.strokeStyle = `rgba(15,255,136,${.35-i*.02})`;
+      octx.beginPath();
+      octx.moveTo(cx,cy);
+      octx.lineTo(cx + Math.cos(angle)*len, cy + Math.sin(angle)*len);
+      octx.stroke();
+    }
+
+    if(particles.length < PARTICLE_LIMIT){
+      particles.push({
+        x:cx,
+        y:cy,
+        vx:(Math.random()-.5)*(4+high*6),
+        vy:(Math.random()-.5)*(4+high*6),
+        life:150
+      });
+    }
+
+    particles.forEach(p=>{
+      p.x += p.vx;
+      p.y += p.vy;
+      p.life--;
+
+      octx.fillStyle = `rgba(212,175,55,${p.life/300})`;
+      octx.fillRect(p.x,p.y,2,2);
+    });
+
+    particles = particles.filter(p=>p.life>0);
+
+    if(t>10){
+      octx.fillStyle = 'rgba(255,255,255,.05)';
+      octx.fillRect(0,0,width,height);
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  requestAnimationFrame(frame);
+}
+
+function renderVisualizer(timestamp){
+  rafId = requestAnimationFrame(renderVisualizer);
+
+  if(!analyser) return;
+
+  if(!visualizerLimiter(timestamp)){
+    return;
+  }
+
+  analyser.getByteFrequencyData(dataArray);
+
+  const width = visualizer.width / visualizer.__dpr;
+  const height = visualizer.height / visualizer.__dpr;
+
+  vctx.clearRect(0,0,width,height);
+
+  const barWidth = width / bufferLength;
+
+  for(let i=0;i<bufferLength;i++){
+    const h = (dataArray[i]/255)*height;
+
+    vctx.fillStyle = `rgba(212,175,55,${dataArray[i]/512})`;
+    vctx.fillRect(i*barWidth, height-h, barWidth-1, h);
+  }
+}
+
+canvases.forEach(canvas=>{
+  const ctx = canvas.getContext('2d');
+  const mode = canvas.dataset.mode;
+
+  let particles = [];
+
+  let pointer = {
+    x: canvas.width / (2 * canvas.__dpr),
+    y: canvas.height / (2 * canvas.__dpr)
+  };
+
+  canvas.addEventListener('pointermove', e=>{
+    const rect = canvas.getBoundingClientRect();
+    pointer.x = e.clientX - rect.left;
+    pointer.y = e.clientY - rect.top;
+  });
+
+  canvas.addEventListener('pointerdown', ()=>{
+    if(mode==='memory' || mode==='core' || mode==='drift'){
+      playClick('gold');
+    }
+
+    if(mode==='fracture' || mode==='horizon'){
+      playClick('emerald');
+    }
+
+    if(mode==='vector' || mode==='flight' || mode==='odyssey'){
+      playClick('signal');
+    }
+
+    for(let i=0;i<INTERACTION_PARTICLES;i++){
+      particles.push({
+        x:pointer.x,
+        y:pointer.y,
+        vx:(Math.random()-.5)*6,
+        vy:(Math.random()-.5)*6,
+        life:60
+      });
+    }
+  });
+
+  function draw(timestamp){
+    const width = canvas.width / canvas.__dpr;
+    const height = canvas.height / canvas.__dpr;
+
+    ctx.fillStyle = 'rgba(5,5,5,.15)';
+    ctx.fillRect(0,0,width,height);
+
+    if(mode==='memory'){
+      for(let i=0;i<40;i++){
+        const x = (i*width/40 + pointer.x*.2)%width;
+
+        ctx.strokeStyle = 'rgba(212,175,55,.25)';
+        ctx.beginPath();
+        ctx.moveTo(x,0);
+        ctx.lineTo(x,height);
+        ctx.stroke();
+      }
+    }
+
+    if(mode==='fracture'){
+      ctx.strokeStyle = 'rgba(15,255,136,.3)';
+
+      for(let i=0;i<8;i++){
+        ctx.beginPath();
+        ctx.moveTo(width/2,height/2);
+        ctx.lineTo(pointer.x,pointer.y);
+        ctx.stroke();
+      }
+    }
+
+    if(mode==='core'){
+      ctx.strokeStyle = 'rgba(212,175,55,.5)';
+      ctx.beginPath();
+      ctx.arc(width/2,height/2,60+pointer.x*.05,0,Math.PI*2);
+      ctx.stroke();
+    }
+
+    if(mode==='vector'){
+      ctx.strokeStyle = 'rgba(255,255,255,.2)';
+      ctx.beginPath();
+      ctx.moveTo(width/2,height/2);
+      ctx.lineTo(pointer.x,pointer.y);
+      ctx.stroke();
+    }
+
+    if(mode==='drift'){
+      for(let i=0;i<30;i++){
+        const x = (i*37+pointer.x*.3)%width;
+        const y = (i*53+pointer.y*.3)%height;
+
+        ctx.fillStyle = 'rgba(212,175,55,.4)';
+        ctx.fillRect(x,y,2,2);
+      }
+    }
+
+    if(mode==='horizon'){
+      ctx.strokeStyle = 'rgba(15,255,136,.4)';
+
+      for(let i=0;i<10;i++){
+        ctx.beginPath();
+        ctx.moveTo(0,height/2+i*10);
+        ctx.lineTo(width,height/2+i*10);
+        ctx.stroke();
+      }
+    }
+
+    if(mode==='flight'){
+      ctx.strokeStyle = 'rgba(255,255,255,.3)';
+      ctx.beginPath();
+      ctx.moveTo(pointer.x,height);
+      ctx.lineTo(pointer.x,pointer.y);
+      ctx.stroke();
+    }
+
+    if(mode==='odyssey'){
+      ctx.fillStyle = 'rgba(212,175,55,.5)';
+
+      particles.forEach(p=>{
+        ctx.fillRect(p.x,p.y,2,2);
+        p.x+=p.vx;
+        p.y+=p.vy;
+        p.life--;
+      });
+
+      particles = particles.filter(p=>p.life>0);
+    }
+
+    requestAnimationFrame(draw);
+  }
+
+  requestAnimationFrame(draw);
+});
+
+document.addEventListener('visibilitychange', async ()=>{
+  try{
+    if(document.hidden){
+      if(audioCtx){
+        await audioCtx.suspend();
+      }
+    } else {
+      if(audioCtx){
+        await audioCtx.resume();
+      }
+    }
+  }catch(e){
+    console.warn(e);
+  }
+});
+
+audio.muted = true;
+audio.autoplay = true;
+audio.loop = true;
+
+audio.play().then(()=>{
+  enableSoundBtn.textContent = 'Tap to Enable Sound';
+}).catch(()=>{
+  enableSoundBtn.textContent = 'Tap to Enable Sound';
+});
+</script>
+</body>
+</html>
