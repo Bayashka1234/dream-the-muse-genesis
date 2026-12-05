@@ -66,7 +66,7 @@ body.ascension .pillar{border-color:var(--gold)}
 <body>
 <div class="container">
 
-  <div class="status">Participatory Environment · Global Edition v11.1</div>
+  <div class="status">Participatory Environment · Global Edition v11.2</div>
   <h1>Dream The Muse</h1>
   <p style="text-align:center;letter-spacing:2px;color:#555;margin-bottom:40px;">Unified Genesis Ω</p>
 
@@ -180,8 +180,8 @@ body.ascension .pillar{border-color:var(--gold)}
 <script>
 /* =========================
    UNIFIED GENESIS Ω
-   MOBILE OPTIMIZED CORE v11.1
-   (patched: single loops, safe FFT, media checks)
+   MOBILE OPTIMIZED CORE v11.2
+   (visible-only canvases, one shared loop, pause when tab hidden)
 ========================= */
 
 const visualizer = document.getElementById('visualizer');
@@ -526,9 +526,39 @@ function renderVisualizer(timestamp){
   }
 }
 
+/* ---- v11.2: shared loop for Pillar canvases ---- */
+const drawers = [];
+let sharedRunning = false;
+let sharedRaf = 0;
+let sharedLast = 0;
+
+function sharedLoop(ts){
+  if(!sharedRunning) return;
+  sharedRaf = requestAnimationFrame(sharedLoop);
+  if(ts - sharedLast < 1000 / TARGET_FPS - 2) return;
+  sharedLast = ts;
+  for(let i=0;i<drawers.length;i++){
+    const d = drawers[i];
+    if(d.canvas.__visible) d.draw(ts);
+  }
+}
+
+function startShared(){
+  if(sharedRunning || document.hidden) return;
+  sharedRunning = true;
+  sharedRaf = requestAnimationFrame(sharedLoop);
+}
+
+function stopShared(){
+  sharedRunning = false;
+  cancelAnimationFrame(sharedRaf);
+}
+
 canvases.forEach(canvas=>{
   const ctx = canvas.getContext('2d');
   const mode = canvas.dataset.mode;
+
+  canvas.__visible = !('IntersectionObserver' in window);
 
   let particles = [];
 
@@ -679,14 +709,29 @@ canvases.forEach(canvas=>{
 
       particles = particles.filter(p=>p.life>0);
     }
-
-    requestAnimationFrame(draw);
   }
 
-  requestAnimationFrame(draw);
+  drawers.push({ canvas, draw });
 });
 
+if('IntersectionObserver' in window){
+  const io = new IntersectionObserver(entries=>{
+    entries.forEach(entry=>{
+      entry.target.__visible = entry.isIntersecting;
+    });
+  }, { rootMargin: '80px' });
+  canvases.forEach(c=>io.observe(c));
+}
+
+startShared();
+
 document.addEventListener('visibilitychange', async ()=>{
+  if(document.hidden){
+    stopShared();
+  } else {
+    startShared();
+  }
+
   try{
     if(document.hidden){
       if(audioCtx){
