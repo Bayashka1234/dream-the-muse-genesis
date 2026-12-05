@@ -24,7 +24,7 @@ h2{font-size:1.1em;letter-spacing:4px;text-transform:uppercase;color:var(--gold)
 .pillar{margin-bottom:90px;border-top:1px solid var(--line);padding-top:40px}
 .label{font-size:.6em;color:var(--gold);letter-spacing:3px;text-transform:uppercase;margin-bottom:10px;display:block}
 .lore{font-size:.85em;color:#888;font-style:italic;margin-bottom:25px;line-height:1.6}
-.interactive{width:100%;height:320px;background:#000;border:1px solid var(--line);display:block;cursor:crosshair}
+.interactive{width:100%;height:320px;background:#000;border:1px solid var(--line);display:block;cursor:crosshair;touch-action:none}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
 .card{background:var(--obsidian);border:1px solid #1a1a1a;transition:.4s}
 .card:hover{border-color:var(--gold)}
@@ -34,6 +34,7 @@ h2{font-size:1.1em;letter-spacing:4px;text-transform:uppercase;color:var(--gold)
 .btn{padding:15px 40px;background:none;border:1px solid var(--gold);color:var(--gold);text-transform:uppercase;letter-spacing:5px;cursor:pointer;transition:.4s;font-size:.8em;font-weight:700}
 .btn:hover,.btn:focus-visible{background:var(--gold);color:var(--bg);box-shadow:0 0 30px var(--gold)}
 .footer{margin-top:100px;padding:60px 0;border-top:1px solid var(--line);text-align:center;font-size:.6em;color:#555;letter-spacing:5px;text-transform:uppercase}
+.media-missing{padding:40px;text-align:center;color:#666;font-size:.8em;letter-spacing:3px;text-transform:uppercase}
 body.ascension{background:#000}
 body.ascension h1,body.ascension h2{color:var(--gold)}
 body.ascension .pillar{border-color:var(--gold)}
@@ -180,6 +181,7 @@ body.ascension .pillar{border-color:var(--gold)}
 /* =========================
    UNIFIED GENESIS Ω
    MOBILE OPTIMIZED CORE v11.1
+   (patched: single loops, safe FFT, media checks)
 ========================= */
 
 const visualizer = document.getElementById('visualizer');
@@ -202,8 +204,17 @@ const TARGET_FPS = MOBILE ? 30 : 60;
 let audioCtx, analyser, source, dataArray, bufferLength, rafId;
 let clickCtx;
 
+let omegaRunning = false;
+let visualizerRunning = false;
+
 let omegaLastFrame = 0;
 let visualizerLastFrame = 0;
+
+audio.addEventListener('error', ()=>{
+  enableSoundBtn.textContent = 'Audio File Missing';
+  enableSoundBtn.disabled = true;
+  console.warn('user_uploads/3.mp3 not found');
+});
 
 function omegaLimiter(timestamp){
   if(timestamp - omegaLastFrame < 1000 / TARGET_FPS){
@@ -321,6 +332,17 @@ function playClick(type){
   osc.stop(now + .4);
 }
 
+function startVisualizer(){
+  if(visualizerRunning) return;
+  visualizerRunning = true;
+  rafId = requestAnimationFrame(renderVisualizer);
+}
+
+function stopVisualizer(){
+  visualizerRunning = false;
+  cancelAnimationFrame(rafId);
+}
+
 async function startAmbientAudio(){
   initAudio();
   await audioCtx.resume();
@@ -330,7 +352,7 @@ async function startAmbientAudio(){
     await audio.play();
     enableSoundBtn.textContent = 'Sound Active';
     enableSoundBtn.disabled = true;
-    renderVisualizer();
+    startVisualizer();
   }catch(err){
     enableSoundBtn.textContent = 'Tap to Enable Sound';
   }
@@ -339,7 +361,7 @@ async function startAmbientAudio(){
 enableSoundBtn.addEventListener('click', startAmbientAudio);
 
 document.addEventListener('pointerdown', ()=>{
-  if(audio.paused){
+  if(audio.paused && !audio.error){
     startAmbientAudio();
   }
 }, { once:true });
@@ -349,13 +371,18 @@ playBtn.addEventListener('click', async ()=>{
   await audioCtx.resume();
 
   if(audio.paused){
-    await audio.play();
-    playBtn.textContent = 'Signal Active';
-    renderVisualizer();
+    try{
+      audio.muted = false;
+      await audio.play();
+      playBtn.textContent = 'Signal Active';
+      startVisualizer();
+    }catch(err){
+      playBtn.textContent = 'Initiate Signal';
+    }
   } else {
     audio.pause();
     playBtn.textContent = 'Initiate Signal';
-    cancelAnimationFrame(rafId);
+    stopVisualizer();
   }
 });
 
@@ -373,11 +400,17 @@ returnBtn.addEventListener('click', ()=>{
 });
 
 function startOmega(){
+  if(omegaRunning) return;
+  omegaRunning = true;
+
   let t = 0;
   let particles = [];
 
   function frame(timestamp){
-    if(!overlay.classList.contains('active')) return;
+    if(!overlay.classList.contains('active')){
+      omegaRunning = false;
+      return;
+    }
 
     if(!omegaLimiter(timestamp)){
       requestAnimationFrame(frame);
@@ -390,11 +423,11 @@ function startOmega(){
     let mid = 0;
     let high = 0;
 
-    if(analyser){
+    if(analyser && dataArray){
       analyser.getByteFrequencyData(dataArray);
       bass = dataArray[0] / 255;
-      mid = dataArray[20] / 255;
-      high = dataArray[60] / 255;
+      mid = dataArray[Math.min(20, bufferLength - 1)] / 255;
+      high = dataArray[Math.min(60, bufferLength - 1)] / 255;
     }
 
     const width = window.innerWidth;
@@ -466,9 +499,11 @@ function startOmega(){
 }
 
 function renderVisualizer(timestamp){
+  if(!visualizerRunning) return;
+
   rafId = requestAnimationFrame(renderVisualizer);
 
-  if(!analyser) return;
+  if(!analyser || !dataArray) return;
 
   if(!visualizerLimiter(timestamp)){
     return;
@@ -508,7 +543,11 @@ canvases.forEach(canvas=>{
     pointer.y = e.clientY - rect.top;
   });
 
-  canvas.addEventListener('pointerdown', ()=>{
+  canvas.addEventListener('pointerdown', e=>{
+    const rect = canvas.getBoundingClientRect();
+    pointer.x = e.clientX - rect.left;
+    pointer.y = e.clientY - rect.top;
+
     if(mode==='memory' || mode==='core' || mode==='drift'){
       playClick('gold');
     }
@@ -521,14 +560,16 @@ canvases.forEach(canvas=>{
       playClick('signal');
     }
 
-    for(let i=0;i<INTERACTION_PARTICLES;i++){
-      particles.push({
-        x:pointer.x,
-        y:pointer.y,
-        vx:(Math.random()-.5)*6,
-        vy:(Math.random()-.5)*6,
-        life:60
-      });
+    if(mode === 'odyssey'){
+      for(let i=0;i<INTERACTION_PARTICLES;i++){
+        particles.push({
+          x:pointer.x,
+          y:pointer.y,
+          vx:(Math.random()-.5)*6,
+          vy:(Math.random()-.5)*6,
+          life:60
+        });
+      }
     }
   });
 
@@ -563,9 +604,15 @@ canvases.forEach(canvas=>{
     }
 
     if(mode==='core'){
+      let pulse = 0;
+
+      if(analyser && dataArray){
+        pulse = dataArray[Math.min(4, bufferLength - 1)] * 0.08;
+      }
+
       ctx.strokeStyle = 'rgba(212,175,55,.5)';
       ctx.beginPath();
-      ctx.arc(width/2,height/2,60+pointer.x*.05,0,Math.PI*2);
+      ctx.arc(width/2,height/2,60 + pointer.x*0.05 + pulse,0,Math.PI*2);
       ctx.stroke();
     }
 
@@ -588,12 +635,16 @@ canvases.forEach(canvas=>{
     }
 
     if(mode==='horizon'){
+      const bend = (pointer.x - width/2) * 0.3;
+
       ctx.strokeStyle = 'rgba(15,255,136,.4)';
 
       for(let i=0;i<10;i++){
+        const y = height/2 + i*10;
+
         ctx.beginPath();
-        ctx.moveTo(0,height/2+i*10);
-        ctx.lineTo(width,height/2+i*10);
+        ctx.moveTo(0,y);
+        ctx.quadraticCurveTo(width/2, y + bend, width, y);
         ctx.stroke();
       }
     }
@@ -607,6 +658,16 @@ canvases.forEach(canvas=>{
     }
 
     if(mode==='odyssey'){
+      if(Math.random() < 0.03){
+        particles.push({
+          x:Math.random()*width,
+          y:Math.random()*height,
+          vx:(Math.random()-.5)*2,
+          vy:(Math.random()-.5)*2,
+          life:80
+        });
+      }
+
       ctx.fillStyle = 'rgba(212,175,55,.5)';
 
       particles.forEach(p=>{
@@ -639,6 +700,28 @@ document.addEventListener('visibilitychange', async ()=>{
   }catch(e){
     console.warn(e);
   }
+});
+
+function markMissing(video){
+  if(video.dataset.missing) return;
+  video.dataset.missing = '1';
+  console.warn('Video not found:', video.currentSrc || video.src);
+  const box = document.createElement('div');
+  box.className = 'media-missing';
+  box.textContent = 'Media Missing';
+  video.replaceWith(box);
+}
+
+document.querySelectorAll('.expansion-video').forEach(video=>{
+  video.addEventListener('error', ()=>markMissing(video));
+});
+
+window.addEventListener('load', ()=>{
+  document.querySelectorAll('.expansion-video').forEach(video=>{
+    if(video.error){
+      markMissing(video);
+    }
+  });
 });
 
 audio.muted = true;
