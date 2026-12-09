@@ -30,6 +30,11 @@ h2{font-size:1.1em;letter-spacing:4px;text-transform:uppercase;color:var(--gold)
 .card:hover{border-color:var(--gold)}
 .expansion-video{width:100%;height:auto;display:block;border:1px solid var(--line);background:#000}
 .audio-temple{text-align:center;padding:60px 0;background:rgba(212,175,55,.03);border:1px solid var(--line);margin-bottom:90px}
+.track-list{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:20px auto 0;max-width:760px}
+.track-button{padding:10px 16px;border:1px solid #555;background:#090909;color:#aaa;cursor:pointer;font:700 .62em 'Montserrat',sans-serif;letter-spacing:2px;text-transform:uppercase}
+.track-button:hover,.track-button:focus-visible,.track-button.active{border-color:var(--gold);color:var(--gold)}
+.portal-link{display:inline-block;margin-top:28px;color:var(--gold);font-size:.68em;letter-spacing:3px;text-transform:uppercase;text-decoration:none}
+.portal-link:hover,.portal-link:focus-visible{text-decoration:underline}
 #visualizer{width:100%;height:170px;margin:30px 0;background:rgba(0,0,0,.5)}
 .btn{padding:15px 40px;background:none;border:1px solid var(--gold);color:var(--gold);text-transform:uppercase;letter-spacing:5px;cursor:pointer;transition:.4s;font-size:.8em;font-weight:700}
 .btn:hover,.btn:focus-visible{background:var(--gold);color:var(--bg);box-shadow:0 0 30px var(--gold)}
@@ -150,6 +155,14 @@ body.ascension .pillar{border-color:var(--gold)}
     <h2>Resonance Chamber</h2>
     <canvas id="visualizer" aria-label="Live audio visualizer"></canvas>
     <button class="btn" id="play">Initiate Signal</button>
+    <div class="track-list" aria-label="Dream The Muse tracks">
+      <button class="track-button active" type="button" data-track="3.mp3">Resonance</button>
+      <button class="track-button" type="button" data-track="I’m walking under this moonlight.mp3">Moonlight</button>
+      <button class="track-button" type="button" data-track="Protocol Zero.mp3">Protocol Zero</button>
+      <button class="track-button" type="button" data-track="Гибрид ритуала.mp3">Hybrid Ritual</button>
+      <button class="track-button" type="button" data-track="DNA-Frame.mp3">DNA Frame</button>
+    </div>
+    <a class="portal-link" href="user_uploads/The_Obsidian_Portal.pdf" target="_blank" rel="noopener">Open The Obsidian Portal PDF</a>
     <p class="lore" style="margin-top:20px;">Activate the master signal. Best experienced with sound on.</p>
   </section>
 
@@ -359,6 +372,30 @@ async function startAmbientAudio(){
 }
 
 enableSoundBtn.addEventListener('click', startAmbientAudio);
+
+document.querySelectorAll('.track-button').forEach(button=>{
+  button.addEventListener('click', async ()=>{
+    const wasPlaying = !audio.paused;
+    document.querySelectorAll('.track-button').forEach(item=>item.classList.remove('active'));
+    button.classList.add('active');
+    audio.src = 'user_uploads/' + button.dataset.track;
+    audio.load();
+    playBtn.textContent = 'Initiate Signal';
+
+    if(wasPlaying){
+      initAudio();
+      await audioCtx.resume();
+      try{
+        audio.muted = false;
+        await audio.play();
+        playBtn.textContent = 'Signal Active';
+        startVisualizer();
+      }catch(err){
+        playBtn.textContent = 'Initiate Signal';
+      }
+    }
+  });
+});
 
 document.addEventListener('pointerdown', ()=>{
   if(audio.paused && !audio.error){
